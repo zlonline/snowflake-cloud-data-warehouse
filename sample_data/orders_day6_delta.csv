@@ -1,0 +1,4 @@
+operation,order_id,line_id,customer_id,product_id,store_id,order_date,quantity,unit_price
+U,1001,2,101,202,301,2026-12-01,3,25
+I,1005,1,101,201,301,2026-12-04,1,900
+D,1003,1,,,,,,

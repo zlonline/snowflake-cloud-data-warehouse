@@ -1,0 +1,35 @@
+-- data loading. Run after 01-06 and Day 4 task completion.
+USE DATABASE WEEK17_SALES_DW;
+USE WAREHOUSE WEEK17_WH;
+USE SCHEMA RAW;
+EXECUTE IMMEDIATE $$
+DECLARE
+ bad NUMBER;
+ e1 EXCEPTION(-20131,'Unexpected landing totals');
+ e2 EXCEPTION(-20132,'Unexpected staging totals');
+ e3 EXCEPTION(-20133,'Landing rows missing from staging');
+ e4 EXCEPTION(-20134,'Unexpected staging rows');
+ e5 EXCEPTION(-20135,'Duplicate file load rows');
+ e6 EXCEPTION(-20136,'Wrong customer count');
+ e7 EXCEPTION(-20137,'Wrong product count');
+ e8 EXCEPTION(-20138,'Wrong store count');
+BEGIN
+ SELECT COUNT(*) INTO :bad FROM (SELECT COUNT(*) n, SUM(quantity) units, SUM(quantity*unit_price) revenue FROM RAW.DAY3_ORDERS HAVING n<>4 OR COALESCE(units,-1)<>9 OR COALESCE(revenue,-1)<>3150);
+ IF (bad>0) THEN RAISE e1; END IF;
+ SELECT COUNT(*) INTO :bad FROM (SELECT COUNT(*) n, SUM(quantity) units, SUM(quantity*unit_price) revenue FROM STAGING.DAY3_ORDERS HAVING n<>4 OR COALESCE(units,-1)<>9 OR COALESCE(revenue,-1)<>3150);
+ IF (bad>0) THEN RAISE e2; END IF;
+ SELECT COUNT(*) INTO :bad FROM (SELECT * FROM RAW.DAY3_ORDERS MINUS SELECT * FROM STAGING.DAY3_ORDERS);
+ IF (bad>0) THEN RAISE e3; END IF;
+ SELECT COUNT(*) INTO :bad FROM (SELECT * FROM STAGING.DAY3_ORDERS MINUS SELECT * FROM RAW.DAY3_ORDERS);
+ IF (bad>0) THEN RAISE e4; END IF;
+ SELECT COUNT(*) INTO :bad FROM (SELECT order_id,line_id FROM RAW.DAY3_ORDERS GROUP BY 1,2 HAVING COUNT(*)>1);
+ IF (bad>0) THEN RAISE e5; END IF;
+ SELECT COUNT(*) INTO :bad FROM (SELECT COUNT(*) n FROM RAW.DAY3_CUSTOMERS HAVING n<>2);
+ IF (bad>0) THEN RAISE e6; END IF;
+ SELECT COUNT(*) INTO :bad FROM (SELECT COUNT(*) n FROM RAW.DAY3_PRODUCTS HAVING n<>2);
+ IF (bad>0) THEN RAISE e7; END IF;
+ SELECT COUNT(*) INTO :bad FROM (SELECT COUNT(*) n FROM RAW.DAY3_STORES HAVING n<>2);
+ IF (bad>0) THEN RAISE e8; END IF;
+ RETURN 'PASS: data loading';
+END;
+$$;

@@ -1,0 +1,3 @@
+scenario,warehouse_size,nominal_standard_credits_per_hour,warehouse_active_seconds,number_of_starts,billed_seconds,estimated_compute_credits,actual_metered_credits,contract_price_per_credit,estimated_currency_cost,status,notes
+baseline,X-Small,1,,,,,,,,NOT_RUN,Nominal standard compute rate; record actual configuration
+optional_scale_up,Small,2,,,,,,,,NOT_RUN,Optional isolated comparison; confirm rate and budget
